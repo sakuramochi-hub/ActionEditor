@@ -1,0 +1,8 @@
+{
+  "name": "action-editor-refactored",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
