@@ -157,7 +157,7 @@ test('編集コントローラーが描画・履歴・ドキュメントを接�
     });
     editor.applyDocument(defaultStage);
     assert.equal(state.editorBooted, true);
-    assert.equal(state.items.length, 107);
+    assert.equal(state.items.length, 223);
     assert.equal($('stageName').value, '空中');
 
     editor.snapshot();
@@ -167,11 +167,11 @@ test('編集コントローラーが描画・履歴・ドキュメントを接�
     $('undoBtn').onclick();
     assert.equal(state.stage.name, '空中');
     assert.equal(state.stage.width, 150);
-    assert.equal(state.stage.objects.length, 107);
+    assert.equal(state.stage.objects.length, 223);
     $('redoBtn').onclick();
     assert.equal(state.stage.name, '変更後');
     assert.equal(state.stage.width, 60);
-    assert.equal(state.stage.objects.length, 106);
+    assert.equal(state.stage.objects.length, 222);
   } finally {
     if (previous.document === undefined) delete globalThis.document;
     else globalThis.document = previous.document;

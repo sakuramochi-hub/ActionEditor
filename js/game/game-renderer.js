@@ -56,10 +56,8 @@ function drawGame() {
             state.ctx.fillRect(x + 24, y + 38, 5, h - 45);
             state.ctx.restore();
         }
-    if (state.gameInBossRoom && state.gameBossBounds) {
-        gameRect(state.gameBossBounds.left, 240, CELL, 240, '#596a7d');
-        gameRect(state.gameBossBounds.left + 5, 248, CELL - 10, 232, '#718497');
-    }
+    // Do not draw a decorative pillar on the room's left movement boundary.
+    // It looked like a solid obstruction immediately after portal entry.
     for (const a of state.gamePlatforms) {
         gameRect(a[0], a[1], a[2], a[3], '#78553d');
         gameRect(a[0], a[1], a[2], 9, '#57a65b');

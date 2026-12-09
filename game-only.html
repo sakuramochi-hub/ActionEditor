@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <title>ゲーム</title>
+  <link rel="stylesheet" href="./game-only.css">
+  <script type="module" src="./js/game-only.js"></script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="game-header">
+      <strong id="gameTitle">ゲーム</strong>
+      <div class="header-actions">
+        <button id="testBtn" type="button">読み込み中…</button>
+        <button id="stopTestBtn" class="hidden" type="button">■ 停止</button>
+      </div>
+    </header>
+    <section id="canvasWrap" class="canvas-wrap" aria-label="ゲーム画面">
+      <canvas id="editor" width="960" height="540" aria-label="ゲーム"></canvas>
+    </section>
+    <footer><span id="noticeText">ゲームを読み込んでいます…</span><span class="key-guide">← → 移動　Space ジャンプ／能力　E 憑依</span></footer>
+  </main>
+  <div class="touch-controls hidden" id="touchControls" aria-label="ゲーム操作">
+    <div class="move-pad">
+      <div class="move-row"><button data-key="ArrowLeft" aria-label="左">◀</button><button data-key="ArrowRight" aria-label="右">▶</button></div>
+      <div class="move-row"><button data-key="ArrowUp" aria-label="上">▲</button><button data-key="ArrowDown" aria-label="下">▼</button></div>
+    </div>
+    <div class="action-pad"><button data-key="KeyE" aria-label="憑依">E</button><button data-key="Space" aria-label="ジャンプ・能力">⤒</button></div>
+  </div>
+</body>
+</html>

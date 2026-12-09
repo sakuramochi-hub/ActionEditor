@@ -154,8 +154,15 @@ function updateGame() {
             state.gameInBossRoom = state.gameBossBounds ? target.x >= state.gameBossBounds.left : true;
             state.gameRoomEntryTimer = 120;
             const enteringBossRoom = state.gameBossBounds ? target.x >= state.gameBossBounds.left : true;
-            const entryOffsetY = Math.max(0, Math.min(source.h - p.h, p.y - source.y));
-            const portalSpawn = { x: enteringBossRoom ? target.x + target.w + 16 : target.x - p.w - 16, y: Math.max(0, Math.min(GAME_H - p.h, target.y + entryOffsetY)), w: p.w, h: p.h };
+            // Spawn a full tile beyond the destination portal, centered vertically.
+            // Keeping the spawn away from the portal frame and the room boundary avoids
+            // the player appearing embedded in the boundary decoration/wall.
+            const portalSpawn = {
+                x: enteringBossRoom ? target.x + target.w + CELL : target.x - p.w - CELL,
+                y: Math.max(0, Math.min(GAME_H - p.h, target.y + (target.h - p.h) / 2)),
+                w: p.w,
+                h: p.h
+            };
             const portalSafe = findFreePosition(portalSpawn, gameSolids(), CELL * 8);
             p.x = portalSafe.x;
             p.y = portalSafe.y;

@@ -1,6 +1,8 @@
 import { createStageDocument } from './core/stage-document.js';
 import { getNextObjectId } from './core/object-catalog.js';
 import { readStageFile, downloadStage } from './core/stage-json.js';
+import { exportGameProject } from './core/game-export.js';
+import { exportGameOnly } from './core/game-only-export.js';
 import { createEditorController } from './editor/editor-controller.js';
 import { createGameRuntime } from './game/game-runtime.js';
 
@@ -145,6 +147,56 @@ async function startApp() {
     const safeName = (stage.name || 'stage').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 40) || 'stage';
     downloadStage(stage, `${safeName}.json`);
     editor.msg('JSONを書き出しました');
+  };
+
+  $('exportGameBtn').onclick = async () => {
+    const button = $('exportGameBtn');
+    const stage = editor.exportData();
+    const safeName = (stage.name || 'stage').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 40) || 'stage';
+    button.disabled = true;
+    try {
+      const archive = await exportGameProject(stage);
+      const url = URL.createObjectURL(archive);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `${safeName}-game.zip`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      editor.msg('編集したステージを組み込んだゲーム本体を書き出しました');
+    } catch (error) {
+      console.error('Game export failed:', error);
+      window.alert('ゲーム本体の書き出しに失敗しました：' + (error?.message || '不明なエラー'));
+      editor.msg('ゲーム本体の書き出しに失敗しました');
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  $('exportGameOnlyBtn').onclick = async () => {
+    const button = $('exportGameOnlyBtn');
+    const stage = editor.exportData();
+    const safeName = (stage.name || 'stage').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 40) || 'stage';
+    button.disabled = true;
+    try {
+      const archive = await exportGameOnly(stage);
+      const url = URL.createObjectURL(archive);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `${safeName}-game-only.zip`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      editor.msg('エディタを含まないゲーム本体のみを書き出しました');
+    } catch (error) {
+      console.error('Game-only export failed:', error);
+      window.alert('ゲーム本体のみの書き出しに失敗しました：' + (error?.message || '不明なエラー'));
+      editor.msg('ゲーム本体のみの書き出しに失敗しました');
+    } finally {
+      button.disabled = false;
+    }
   };
 
   $('loadTrigger').onclick = () => $('loadFile').click();

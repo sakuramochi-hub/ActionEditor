@@ -38,8 +38,8 @@ test('初期ステージJSONを完全に読み込める', () => {
   assert.equal(defaultStage.width, 150);
   assert.equal(defaultStage.height, STAGE_HEIGHT);
   assert.equal(defaultStage.name, '空中');
-  assert.equal(defaultStage.objects.length, 107);
-  assert.equal(new Set(defaultStage.objects.map(object => object.id)).size, 107);
+  assert.equal(defaultStage.objects.length, 223);
+  assert.equal(new Set(defaultStage.objects.map(object => object.id)).size, 223);
   assert.ok(defaultStage.objects.some(object => object.type === 'start'));
   assert.ok(defaultStage.objects.some(object => object.type === 'goal'));
 });
@@ -65,7 +65,7 @@ test('初期ステージ全体をゲーム実行用データへ変換できる',
   assert.ok(runtime.blocks.length > 0);
   assert.ok(runtime.enemies.length > 0);
   assert.equal(runtime.start.x, 85);
-  assert.equal(runtime.goal.x, 133 * 40);
+  assert.equal(runtime.goal.x, 103 * 40);
 });
 
 test('オブジェクトカタログが全種類のサイズと識別を提供する', () => {
@@ -185,7 +185,68 @@ test('カタログ全種類をゲーム用データへ分類できる', () => {
   assert.deepEqual([ordinary.x, ordinary.y], [7 * 40 + 3, 2]);
 });
 
+
+test('ボス部屋がステージ右端を越える場合も移動ワールドを拡張する', () => {
+  const stage = createStageDocument({
+    format: STAGE_FORMAT,
+    version: 1,
+    name: 'ボス部屋右端テスト',
+    width: 150,
+    height: STAGE_HEIGHT,
+    objects: [
+      { id: 1, type: 'start', x: 2, y: 10, w: 1, h: 2 },
+      { id: 2, type: 'goal', x: 133, y: 3, w: 2, h: 3 },
+      { id: 3, type: 'bossDoor', x: 140, y: 8, w: 2, h: 3 },
+      { id: 4, type: 'bossDoor', x: 148, y: 8, w: 2, h: 3 }
+    ]
+  });
+  const runtime = buildRuntimeStage(stage);
+  assert.ok(runtime.worldWidth > runtime.bossBounds.right);
+  assert.ok(runtime.worldWidth - runtime.bossBounds.right >= 80);
+  assert.ok(runtime.bossBounds.right - runtime.bossBounds.left >= 320);
+});
+
 test('スタートまたはゴールがないステージはゲーム化できない', () => {
   const stage = makeStage([{ id: 1, type: 'start', x: 1, y: 10, w: 1, h: 2 }]);
   assert.throws(() => buildRuntimeStage(stage), /スタートとゴール/);
+});
+
+
+test('ボス部屋のゴールが入口より手前でも左右に移動できる幅を確保する', () => {
+  const stage = makeStage([
+    { id: 1, type: 'start', x: 1, y: 10, w: 1, h: 2 },
+    { id: 2, type: 'goal', x: 10, y: 3, w: 2, h: 3 },
+    { id: 3, type: 'bossDoor', x: 20, y: 8, w: 2, h: 3 },
+    { id: 4, type: 'bossDoor', x: 30, y: 8, w: 2, h: 3 }
+  ]);
+  const runtime = buildRuntimeStage(stage);
+  assert.equal(runtime.bossBounds.left, 28 * 40);
+  assert.ok(runtime.bossBounds.right - runtime.bossBounds.left >= 8 * 40);
+  assert.ok(runtime.bossBounds.right > runtime.bossBounds.left + 30 + 1);
+});
+
+test('ボス部屋の左右移動範囲を全高のbossWallから取得する', () => {
+  const walls = [];
+  let id = 10;
+  for (let y = 0; y < STAGE_HEIGHT; y++) {
+    walls.push({ id: id++, type: 'bossWall', x: 127, y, w: 1, h: 1 });
+    walls.push({ id: id++, type: 'bossWall', x: 148, y, w: 1, h: 1 });
+  }
+  const stage = createStageDocument({
+    format: STAGE_FORMAT,
+    version: 1,
+    name: '壁から範囲を取得するテスト',
+    width: 150,
+    height: STAGE_HEIGHT,
+    objects: [
+      { id: 1, type: 'start', x: 2, y: 10, w: 1, h: 2 },
+      { id: 2, type: 'goal', x: 103, y: 6, w: 2, h: 3 },
+      { id: 3, type: 'bossDoor', x: 1, y: 1, w: 2, h: 3 },
+      { id: 4, type: 'bossDoor', x: 130, y: 7, w: 2, h: 3 },
+      ...walls
+    ]
+  });
+  const runtime = buildRuntimeStage(stage);
+  assert.deepEqual(runtime.bossBounds, { left: 128 * 40, right: 148 * 40 });
+  assert.ok(runtime.worldWidth >= runtime.bossBounds.right + 2 * 40);
 });
